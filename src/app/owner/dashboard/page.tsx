@@ -8,7 +8,21 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import AppLogo from '@/components/app-logo';
-import { Briefcase, Users, ShoppingCart, PlusCircle, User, Settings, LogOut } from 'lucide-react';
+import { 
+    Briefcase, 
+    Users, 
+    ShoppingCart, 
+    PlusCircle, 
+    User, 
+    Settings, 
+    LogOut,
+    GraduationCap,
+    Package,
+    Sparkles,
+    MessageSquare,
+    Bell,
+    BarChart3
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   SidebarProvider,
@@ -100,10 +114,73 @@ export default function OwnerDashboard() {
             </CardContent>
           </Card>
         );
+        case 'order-management':
+            return (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Order Management</CardTitle>
+                  <CardDescription>
+                    Manage customer orders and fulfillment.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+                      <Package className="h-12 w-12" />
+                      <p>New customer orders will appear here.</p>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+        case 'analytics':
+             return (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Business Analytics</CardTitle>
+                  <CardDescription>
+                    Track sales, views, and performance.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+                      <BarChart3 className="h-12 w-12" />
+                      <p>Your business analytics dashboard is being prepared.</p>
+                  </div>
+                </CardContent>
+              </Card>
+            );
       default:
-        return null;
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="capitalize">{activeTab.replace('-', ' ')}</CardTitle>
+                    <CardDescription>This feature is coming soon. Stay tuned!</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg">
+                        <p>Content for {activeTab} will be available here.</p>
+                    </div>
+                </CardContent>
+            </Card>
+        );
     }
   };
+
+  const getPageTitle = () => {
+    switch (activeTab) {
+        case 'jobs': return 'My Jobs';
+        case 'internships': return 'Internship Management';
+        case 'products': return 'My Products';
+        case 'buy-products': return 'Buy Products';
+        case 'my-orders': return 'My Orders';
+        case 'order-management': return 'Order Management';
+        case 'analytics': return 'Analytics';
+        case 'ai-assistant': return 'AI Assistant';
+        case 'messages': return 'Messages';
+        case 'notifications': return 'Notifications';
+        case 'applicants': return 'Applicants';
+        default: return 'Dashboard';
+    }
+  }
 
   return (
     <SidebarProvider>
@@ -125,12 +202,48 @@ export default function OwnerDashboard() {
                 Applicants
               </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('internships')} isActive={activeTab === 'internships'}>
+                <GraduationCap />
+                Internships
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton onClick={() => setActiveTab('products')} isActive={activeTab === 'products'}>
                 <ShoppingCart />
                 My Products
               </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('order-management')} isActive={activeTab === 'order-management'}>
+                <Package />
+                Order Management
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('analytics')} isActive={activeTab === 'analytics'}>
+                <BarChart3 />
+                Analytics
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setActiveTab('ai-assistant')} isActive={activeTab === 'ai-assistant'}>
+                  <Sparkles />
+                  AI Assistant
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setActiveTab('messages')} isActive={activeTab === 'messages'}>
+                  <MessageSquare />
+                  Messages
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setActiveTab('notifications')} isActive={activeTab === 'notifications'}>
+                  <Bell />
+                  Notifications
+                </SidebarMenuButton>
+              </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -159,7 +272,7 @@ export default function OwnerDashboard() {
       <SidebarInset>
         <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background sm:px-6">
             <SidebarTrigger className="sm:hidden" />
-            <h1 className="text-2xl font-semibold capitalize ml-4">{activeTab === 'jobs' ? 'My Job Postings' : activeTab === 'products' ? 'My Products' : 'Applicants'}</h1>
+            <h1 className="text-2xl font-semibold capitalize ml-4">{getPageTitle()}</h1>
         </header>
         <main className="flex-1 p-4 sm:p-6">
             {renderContent()}
