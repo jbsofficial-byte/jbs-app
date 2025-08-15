@@ -22,7 +22,9 @@ import {
     MessageSquare,
     Bell,
     BarChart3,
-    MoreVertical
+    MoreVertical,
+    FileText,
+    Bookmark
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,6 +43,16 @@ import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
 
 const JobListItem = ({ title, location, applicants, status }: { title: string; location: string; applicants: number; status: 'active' | 'expired' | 'draft' }) => (
     <Card>
@@ -50,7 +62,7 @@ const JobListItem = ({ title, location, applicants, status }: { title: string; l
                 <p className="text-sm text-muted-foreground">{location}</p>
                 <p className="text-sm text-muted-foreground">{applicants} Applicants</p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
                  <Badge variant={status === 'active' ? 'default' : 'secondary'}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>
                 <Button variant="outline" size="sm">View Applicants</Button>
                 <DropdownMenu>
@@ -68,7 +80,162 @@ const JobListItem = ({ title, location, applicants, status }: { title: string; l
             </div>
         </CardContent>
     </Card>
-)
+);
+
+const postJobSchema = z.object({
+    title: z.string().min(1, "Job title is required."),
+    location: z.string().min(1, "Location is required."),
+    salary: z.string().min(1, "Salary is required."),
+    jobType: z.enum(["full-time", "part-time", "remote"]),
+    description: z.string().min(10, "Description must be at least 10 characters."),
+    requirements: z.string().min(10, "Requirements must be at least 10 characters."),
+});
+
+function PostJobDialog({ onJobPosted }: { onJobPosted: () => void }) {
+    const [isOpen, setIsOpen] = React.useState(false);
+    const { toast } = useToast();
+    const form = useForm<z.infer<typeof postJobSchema>>({
+        resolver: zodResolver(postJobSchema),
+        defaultValues: {
+            title: "",
+            location: "",
+            salary: "",
+            description: "",
+            requirements: "",
+        },
+    });
+
+    const onSubmit = (values: z.infer<typeof postJobSchema>) => {
+        console.log(values);
+        // Here you would typically send the data to your backend/API
+        toast({
+            title: "Success!",
+            description: "Your job has been posted successfully.",
+        });
+        onJobPosted();
+        form.reset();
+        setIsOpen(false);
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="w-4 h-4 mr-2" />
+                    Post New Job
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[625px]">
+                <DialogHeader>
+                    <DialogTitle>Post a New Job</DialogTitle>
+                    <DialogDescription>
+                        Fill in the details below to publish a new job listing.
+                    </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+                        <FormField
+                            control={form.control}
+                            name="title"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Job Title</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g. Retail Sales Associate" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                           <FormField
+                                control={form.control}
+                                name="location"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Location</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="e.g. Mumbai, Maharashtra" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="salary"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Salary / Stipend</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="e.g. ₹15,000 / month" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="jobType"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Job Type</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select a job type" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="full-time">Full-time</SelectItem>
+                                            <SelectItem value="part-time">Part-time</SelectItem>
+                                            <SelectItem value="remote">Remote</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="description"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Job Description</FormLabel>
+                                    <FormControl>
+                                        <Textarea placeholder="Describe the main responsibilities of the job." className="resize-none" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="requirements"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Requirements</FormLabel>
+                                    <FormControl>
+                                        <Textarea placeholder="List the skills, experience, and qualifications required." className="resize-none" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="secondary">Cancel</Button>
+                            </DialogClose>
+                            <Button type="submit">Post Job</Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 
 export default function OwnerDashboard() {
   const [activeTab, setActiveTab] = React.useState('jobs');
@@ -82,13 +249,10 @@ export default function OwnerDashboard() {
               <div>
                 <CardTitle>Post and Manage Jobs</CardTitle>
                 <CardDescription>
-                  Think of this as your digital "Help Wanted" sign.
+                  Think of this as your digital "Help Wanted" sign. Post jobs and see who applies.
                 </CardDescription>
               </div>
-              <Button>
-                <PlusCircle className="w-4 h-4 mr-2" />
-                Post New Job
-              </Button>
+              <PostJobDialog onJobPosted={() => console.log("Job posted!")} />
             </CardHeader>
             <CardContent>
                 <Tabs defaultValue="all">
@@ -111,7 +275,7 @@ export default function OwnerDashboard() {
                         <JobListItem title="Marketing Intern" location="Remote" applicants={32} status="expired" />
                     </TabsContent>
                     <TabsContent value="draft" className="pt-4">
-                       <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+                       <div className="p-8 text-center text-muted-foreground bg-muted/50 rounded-lg flex flex-col items-center gap-4 border border-dashed">
                             <Briefcase className="h-12 w-12" />
                             <p className="font-semibold">You have no draft jobs.</p>
                             <p>Start creating a new job, and you can save it as a draft to finish later.</p>
@@ -131,7 +295,7 @@ export default function OwnerDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+              <div className="p-8 text-center text-muted-foreground bg-muted/50 rounded-lg flex flex-col items-center gap-4 border border-dashed">
                   <Users className="h-12 w-12" />
                   <p className="font-semibold">No applicants to show.</p>
                   <p>Once you post a job and students start applying, you'll see them listed here.</p>
@@ -149,7 +313,7 @@ export default function OwnerDashboard() {
               <div>
                 <CardTitle>Sell Your Products</CardTitle>
                 <CardDescription>
-                  This is your online shop. Add products and start selling to students.
+                 This is your online shop. Add products and start selling to students.
                 </CardDescription>
               </div>
               <Button>
@@ -158,7 +322,7 @@ export default function OwnerDashboard() {
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+              <div className="p-8 text-center text-muted-foreground bg-muted/50 rounded-lg flex flex-col items-center gap-4 border border-dashed">
                   <ShoppingCart className="h-12 w-12" />
                   <p className="font-semibold">You haven't added any products yet.</p>
                   <p>Click the button to add your first product and set up your online store.</p>
@@ -180,7 +344,7 @@ export default function OwnerDashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+                  <div className="p-8 text-center text-muted-foreground bg-muted/50 rounded-lg flex flex-col items-center gap-4 border border-dashed">
                       <Package className="h-12 w-12" />
                       <p className="font-semibold">No orders yet.</p>
                       <p>When a customer places an order, it will appear here for you to manage.</p>
@@ -198,7 +362,7 @@ export default function OwnerDashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+                  <div className="p-8 text-center text-muted-foreground bg-muted/50 rounded-lg flex flex-col items-center gap-4 border border-dashed">
                       <BarChart3 className="h-12 w-12" />
                       <p className="font-semibold">Your analytics dashboard is being prepared.</p>
                       <p>Once you start getting activity on your jobs and products, you'll see your performance metrics here.</p>
@@ -210,7 +374,7 @@ export default function OwnerDashboard() {
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle className="capitalize">{activeTab.replace('-', ' ')}</CardTitle>
+                    <CardTitle className="capitalize">{activeTab.replace(/-/g, ' ')}</CardTitle>
                     <CardDescription>This feature is coming soon. Stay tuned!</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -224,20 +388,22 @@ export default function OwnerDashboard() {
   };
 
   const getPageTitle = () => {
-    switch (activeTab) {
-        case 'jobs': return 'Post Jobs';
-        case 'internships': return 'Internship Management';
-        case 'products': return 'Sell Products';
-        case 'buy-products': return 'Buy Products';
-        case 'my-orders': return 'My Orders';
-        case 'order-management': return 'Track Orders';
-        case 'analytics': return 'Analytics';
-        case 'ai-assistant': return 'AI Assistant';
-        case 'messages': return 'Messages';
-        case 'notifications': return 'Notifications';
-        case 'applicants': return 'Manage Applicants';
-        default: return 'Dashboard';
-    }
+    const titleMap: { [key: string]: string } = {
+        'jobs': 'Jobs',
+        'internships': 'Internship Management',
+        'products': 'Product Managing',
+        'buy-products': 'Buy Products',
+        'my-orders': 'My Orders',
+        'order-management': 'Order Management',
+        'analytics': 'Analytics',
+        'ai-assistant': 'AI Assistant',
+        'messages': 'Messages',
+        'notifications': 'Notifications',
+        'applicants': 'Applicants',
+        'profile': 'Business Profile',
+        'settings': 'Settings'
+    };
+    return titleMap[activeTab] || 'Dashboard';
   }
 
   return (
@@ -249,67 +415,67 @@ export default function OwnerDashboard() {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setActiveTab('jobs')} isActive={activeTab === 'jobs'}>
+              <SidebarMenuButton onClick={() => setActiveTab('jobs')} isActive={activeTab === 'jobs'} tooltip="Jobs">
                 <Briefcase />
                 Jobs
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setActiveTab('applicants')} isActive={activeTab === 'applicants'}>
-                <Users />
-                Applicants
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setActiveTab('internships')} isActive={activeTab === 'internships'}>
+              <SidebarMenuButton onClick={() => setActiveTab('internships')} isActive={activeTab === 'internships'} tooltip="Internships">
                 <GraduationCap />
                 Internships
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setActiveTab('products')} isActive={activeTab === 'products'}>
+              <SidebarMenuButton onClick={() => setActiveTab('applicants')} isActive={activeTab === 'applicants'} tooltip="Applicants">
+                <Users />
+                Applicants
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('products')} isActive={activeTab === 'products'} tooltip="Product Managing">
                 <ShoppingCart />
                 Product Managing
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setActiveTab('buy-products')} isActive={activeTab === 'buy-products'}>
+                <SidebarMenuButton onClick={() => setActiveTab('buy-products')} isActive={activeTab === 'buy-products'} tooltip="Buy Products">
                     <ShoppingCart />
                     Buy Products
                 </SidebarMenuButton>
               </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setActiveTab('order-management')} isActive={activeTab === 'order-management'}>
+              <SidebarMenuButton onClick={() => setActiveTab('order-management')} isActive={activeTab === 'order-management'} tooltip="Order Management">
                 <Package />
                 Order Management
               </SidebarMenuButton>
             </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setActiveTab('my-orders')} isActive={activeTab === 'my-orders'}>
-                    <Package />
+                <SidebarMenuButton onClick={() => setActiveTab('my-orders')} isActive={activeTab === 'my-orders'} tooltip="My Orders">
+                    <FileText />
                     My Orders
                 </SidebarMenuButton>
               </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => setActiveTab('analytics')} isActive={activeTab === 'analytics'}>
+              <SidebarMenuButton onClick={() => setActiveTab('analytics')} isActive={activeTab === 'analytics'} tooltip="Analytics">
                 <BarChart3 />
                 Analytics
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setActiveTab('ai-assistant')} isActive={activeTab === 'ai-assistant'}>
+                <SidebarMenuButton onClick={() => setActiveTab('ai-assistant')} isActive={activeTab === 'ai-assistant'} tooltip="AI Assistant">
                   <Sparkles />
                   AI Assistant
                 </SidebarMenuButton>
               </SidebarMenuItem>
                <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setActiveTab('messages')} isActive={activeTab === 'messages'}>
+                <SidebarMenuButton onClick={() => setActiveTab('messages')} isActive={activeTab === 'messages'} tooltip="Messages">
                   <MessageSquare />
                   Messages
                 </SidebarMenuButton>
               </SidebarMenuItem>
                <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setActiveTab('notifications')} isActive={activeTab === 'notifications'}>
+                <SidebarMenuButton onClick={() => setActiveTab('notifications')} isActive={activeTab === 'notifications'} tooltip="Notifications">
                   <Bell />
                   Notifications
                 </SidebarMenuButton>
@@ -319,13 +485,13 @@ export default function OwnerDashboard() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton>
+              <SidebarMenuButton onClick={() => setActiveTab('profile')} isActive={activeTab === 'profile'}>
                 <User />
                 Business Profile
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton>
+              <SidebarMenuButton onClick={() => setActiveTab('settings')} isActive={activeTab === 'settings'}>
                 <Settings />
                 Settings
               </SidebarMenuButton>
@@ -340,7 +506,7 @@ export default function OwnerDashboard() {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background sm:px-6">
+        <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background/80 backdrop-blur-sm sm:px-6">
             <SidebarTrigger className="sm:hidden" />
             <h1 className="text-2xl font-semibold capitalize ml-4">{getPageTitle()}</h1>
         </header>
