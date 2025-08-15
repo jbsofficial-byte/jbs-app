@@ -48,9 +48,9 @@ export default function OwnerDashboard() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Your Job Postings</CardTitle>
+                <CardTitle>Post and Manage Jobs</CardTitle>
                 <CardDescription>
-                  Manage your active and past job listings.
+                  Think of this as your digital "Help Wanted" sign.
                 </CardDescription>
               </div>
               <Button>
@@ -61,10 +61,11 @@ export default function OwnerDashboard() {
             <CardContent>
               <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                   <Briefcase className="h-12 w-12" />
-                  <p>You haven't posted any jobs yet.</p>
+                  <p className="font-semibold">You haven't posted any jobs yet.</p>
+                  <p>Click the button to create a job listing and find the right candidates.</p>
                    <Button>
                         <PlusCircle className="w-4 h-4 mr-2" />
-                        Post a Job
+                        Post Your First Job
                     </Button>
               </div>
             </CardContent>
@@ -74,7 +75,7 @@ export default function OwnerDashboard() {
         return (
           <Card>
             <CardHeader>
-              <CardTitle>Job Applicants</CardTitle>
+              <CardTitle>Manage Applicants</CardTitle>
               <CardDescription>
                 Review and manage applications for your job postings.
               </CardDescription>
@@ -82,7 +83,11 @@ export default function OwnerDashboard() {
             <CardContent>
               <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                   <Users className="h-12 w-12" />
-                  <p>Applicants for your jobs will be listed here once you post a job.</p>
+                  <p className="font-semibold">No applicants to show.</p>
+                  <p>Once you post a job and students start applying, you'll see them listed here.</p>
+                  <Button onClick={() => setActiveTab('jobs')}>
+                        Post a Job to Get Started
+                    </Button>
               </div>
             </CardContent>
           </Card>
@@ -92,9 +97,9 @@ export default function OwnerDashboard() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Your Products</CardTitle>
+                <CardTitle>Sell Your Products</CardTitle>
                 <CardDescription>
-                  Manage your product inventory and sales.
+                  This is your online shop. Add products and start selling to students.
                 </CardDescription>
               </div>
               <Button>
@@ -105,10 +110,11 @@ export default function OwnerDashboard() {
             <CardContent>
               <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                   <ShoppingCart className="h-12 w-12" />
-                  <p>You haven't added any products yet.</p>
+                  <p className="font-semibold">You haven't added any products yet.</p>
+                  <p>Click the button to add your first product and set up your online store.</p>
                    <Button>
                         <PlusCircle className="w-4 h-4 mr-2" />
-                        Add a Product
+                        Add Your First Product
                     </Button>
               </div>
             </CardContent>
@@ -118,15 +124,16 @@ export default function OwnerDashboard() {
             return (
               <Card>
                 <CardHeader>
-                  <CardTitle>Order Management</CardTitle>
+                  <CardTitle>Track and Manage Orders</CardTitle>
                   <CardDescription>
-                    Manage customer orders and fulfillment.
+                    Monitor what customers have bought from you and manage fulfillment.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                       <Package className="h-12 w-12" />
-                      <p>New customer orders will appear here.</p>
+                      <p className="font-semibold">No orders yet.</p>
+                      <p>When a customer places an order, it will appear here for you to manage.</p>
                   </div>
                 </CardContent>
               </Card>
@@ -137,13 +144,14 @@ export default function OwnerDashboard() {
                 <CardHeader>
                   <CardTitle>Business Analytics</CardTitle>
                   <CardDescription>
-                    Track sales, views, and performance.
+                    This is your control center. Track sales, views, and performance.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                       <BarChart3 className="h-12 w-12" />
-                      <p>Your business analytics dashboard is being prepared.</p>
+                      <p className="font-semibold">Your analytics dashboard is being prepared.</p>
+                      <p>Once you start getting activity on your jobs and products, you'll see your performance metrics here.</p>
                   </div>
                 </CardContent>
               </Card>
@@ -167,17 +175,17 @@ export default function OwnerDashboard() {
 
   const getPageTitle = () => {
     switch (activeTab) {
-        case 'jobs': return 'My Jobs';
+        case 'jobs': return 'Post Jobs';
         case 'internships': return 'Internship Management';
-        case 'products': return 'My Products';
+        case 'products': return 'Sell Products';
         case 'buy-products': return 'Buy Products';
         case 'my-orders': return 'My Orders';
-        case 'order-management': return 'Order Management';
+        case 'order-management': return 'Track Orders';
         case 'analytics': return 'Analytics';
         case 'ai-assistant': return 'AI Assistant';
         case 'messages': return 'Messages';
         case 'notifications': return 'Notifications';
-        case 'applicants': return 'Applicants';
+        case 'applicants': return 'Manage Applicants';
         default: return 'Dashboard';
     }
   }
@@ -193,7 +201,7 @@ export default function OwnerDashboard() {
             <SidebarMenuItem>
               <SidebarMenuButton onClick={() => setActiveTab('jobs')} isActive={activeTab === 'jobs'}>
                 <Briefcase />
-                My Job Postings
+                Jobs
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -211,15 +219,27 @@ export default function OwnerDashboard() {
             <SidebarMenuItem>
               <SidebarMenuButton onClick={() => setActiveTab('products')} isActive={activeTab === 'products'}>
                 <ShoppingCart />
-                My Products
+                Product Managing
               </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setActiveTab('buy-products')} isActive={activeTab === 'buy-products'}>
+                    <ShoppingCart />
+                    Buy Products
+                </SidebarMenuButton>
+              </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton onClick={() => setActiveTab('order-management')} isActive={activeTab === 'order-management'}>
                 <Package />
                 Order Management
               </SidebarMenuButton>
             </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setActiveTab('my-orders')} isActive={activeTab === 'my-orders'}>
+                    <Package />
+                    My Orders
+                </SidebarMenuButton>
+              </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton onClick={() => setActiveTab('analytics')} isActive={activeTab === 'analytics'}>
                 <BarChart3 />

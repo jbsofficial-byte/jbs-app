@@ -55,14 +55,14 @@ export default function StudentDashboard() {
         return (
           <Card>
             <CardHeader>
-              <CardTitle>Job Listings</CardTitle>
+              <CardTitle>Find Your Next Job</CardTitle>
               <CardDescription>
-                Browse and apply for jobs that match your skills.
+                Browse and apply for jobs that match your skills. It's like a newspaper's job section, but on your phone.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Input placeholder="Search by keyword..." className="md:col-span-1" />
+                <Input placeholder="Search by keyword (e.g. 'Marketing')" className="md:col-span-1" />
                 <Select>
                     <SelectTrigger><SelectValue placeholder="Filter by Salary" /></SelectTrigger>
                     <SelectContent>
@@ -79,11 +79,12 @@ export default function StudentDashboard() {
                         <SelectItem value="remote">Remote</SelectItem>
                     </SelectContent>
                 </Select>
-                <Button>Search</Button>
+                <Button><Search className="mr-2 h-4 w-4" />Find Jobs</Button>
               </div>
               <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                   <Briefcase className="h-12 w-12" />
-                  <p>No job listings found. Check back later for new opportunities!</p>
+                  <p className="font-semibold">No job listings found yet.</p>
+                  <p className="max-w-md mx-auto">New opportunities are added daily by business owners. Check back soon or try adjusting your search filters!</p>
               </div>
             </CardContent>
           </Card>
@@ -94,12 +95,12 @@ export default function StudentDashboard() {
             <CardHeader>
                 <CardTitle>Internship Opportunities</CardTitle>
                 <CardDescription>
-                Find internships to gain valuable experience.
+                Find internships to gain valuable experience and learn new skills.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Input placeholder="Search internships..." className="md:col-span-2" />
+                    <Input placeholder="Search internships (e.g. 'Web Development')" className="md:col-span-2" />
                      <Select>
                         <SelectTrigger><SelectValue placeholder="Filter by Stipend" /></SelectTrigger>
                         <SelectContent>
@@ -108,11 +109,12 @@ export default function StudentDashboard() {
                             <SelectItem value="12k+">₹12K+</SelectItem>
                         </SelectContent>
                     </Select>
-                    <Button>Search</Button>
+                    <Button><Search className="mr-2 h-4 w-4" />Find Internships</Button>
                 </div>
                 <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                     <GraduationCap className="h-12 w-12" />
-                    <p>No internships available right now. New positions are added frequently!</p>
+                    <p className="font-semibold">No internships available right now.</p>
+                    <p className="max-w-md mx-auto">New positions are added frequently. Broaden your search or check back tomorrow for new listings!</p>
                 </div>
             </CardContent>
             </Card>
@@ -121,14 +123,14 @@ export default function StudentDashboard() {
         return (
             <Card>
             <CardHeader>
-                <CardTitle>Marketplace</CardTitle>
+                <CardTitle>Student Marketplace</CardTitle>
                 <CardDescription>
-                Discover products sold by businesses on the platform.
+                Like Amazon for students. Discover products sold by businesses on the platform.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Input placeholder="Search products..." className="md:col-span-2" />
+                    <Input placeholder="Search products (e.g. 'Laptop')" className="md:col-span-2" />
                     <Select>
                         <SelectTrigger><SelectValue placeholder="Filter by Category" /></SelectTrigger>
                         <SelectContent>
@@ -137,28 +139,33 @@ export default function StudentDashboard() {
                             <SelectItem value="stationery">Stationery</SelectItem>
                         </SelectContent>
                     </Select>
-                    <Button>Search</Button>
+                    <Button><Search className="mr-2 h-4 w-4" />Find Products</Button>
                 </div>
                 <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                 <ShoppingCart className="h-12 w-12" />
-                <p>The marketplace is currently empty. Explore products from our business partners soon!</p>
+                <p className="font-semibold">The marketplace is currently empty.</p>
+                <p className="max-w-md mx-auto">Our business partners are busy adding items like electronics, books, and study materials. Explore products soon!</p>
                 </div>
             </CardContent>
             </Card>
         );
-    case 'applications':
+    case 'my-applications':
         return (
             <Card>
             <CardHeader>
                 <CardTitle>My Applications</CardTitle>
                 <CardDescription>
-                Track the status of your job and internship applications.
+                Track the status of your job and internship applications here.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
                 <FileText className="h-12 w-12" />
-                <p>You haven't applied to any jobs yet. Start your search to see your applications here.</p>
+                <p className="font-semibold">You haven't applied to any jobs yet.</p>
+                <p>Start your search in the 'Jobs' or 'Internships' section. Once you apply, you can track the status here.</p>
+                <Button onClick={() => setActiveTab('jobs')}>
+                    Find Jobs Now
+                </Button>
                 </div>
             </CardContent>
             </Card>
@@ -182,9 +189,9 @@ export default function StudentDashboard() {
   
   const getPageTitle = () => {
     switch (activeTab) {
-        case 'jobs': return 'Jobs';
-        case 'internships': return 'Internships';
-        case 'products': return 'Products';
+        case 'jobs': return 'Find Jobs';
+        case 'internships': return 'Find Internships';
+        case 'products': return 'Buy Products';
         case 'my-orders': return 'My Orders';
         case 'saved-items': return 'Saved Items';
         case 'ai-assistant': return 'AI Assistant';
@@ -205,7 +212,7 @@ export default function StudentDashboard() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => setActiveTab('jobs')} isActive={activeTab === 'jobs'}>
-                  <Briefcase />
+                  <Search />
                   Jobs
                 </SidebarMenuButton>
               </SidebarMenuItem>
