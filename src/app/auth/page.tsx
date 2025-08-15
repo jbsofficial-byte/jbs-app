@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLogo from '@/components/app-logo';
 import { User, Building } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -49,6 +49,7 @@ export default function AuthPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const role = searchParams.get('role');
+  const [activeTab, setActiveTab] = useState('signup');
 
   const handleAuthAction = () => {
     if (role === 'student') {
@@ -79,7 +80,7 @@ export default function AuthPage() {
       <div className="absolute top-8">
         <AppLogo />
       </div>
-      <Tabs defaultValue="signup" className="w-full max-w-md">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="login">Login</TabsTrigger>
           <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -127,9 +128,9 @@ export default function AuthPage() {
               </Button>
                <div className="mt-4 text-center text-sm">
                 Don&apos;t have an account?{' '}
-                 <TabsTrigger value="signup" asChild>
-                    <button className="underline">Sign up</button>
-                 </TabsTrigger>
+                 <button className="underline" onClick={() => setActiveTab('signup')}>
+                    Sign up
+                  </button>
               </div>
             </CardContent>
           </Card>
@@ -177,9 +178,9 @@ export default function AuthPage() {
               </Button>
                <div className="mt-4 text-center text-sm">
                 Already have an account?{' '}
-                 <TabsTrigger value="login" asChild>
-                    <button className="underline">Log in</button>
-                 </TabsTrigger>
+                <button className="underline" onClick={() => setActiveTab('login')}>
+                    Log in
+                  </button>
               </div>
             </CardContent>
           </Card>
