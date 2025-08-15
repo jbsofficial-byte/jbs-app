@@ -21,7 +21,8 @@ import {
     Sparkles,
     MessageSquare,
     Bell,
-    BarChart3
+    BarChart3,
+    MoreVertical
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +38,37 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import React from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+
+const JobListItem = ({ title, location, applicants, status }: { title: string; location: string; applicants: number; status: 'active' | 'expired' | 'draft' }) => (
+    <Card>
+        <CardContent className="p-4 flex items-center justify-between">
+            <div className="grid gap-1">
+                <p className="font-semibold">{title}</p>
+                <p className="text-sm text-muted-foreground">{location}</p>
+                <p className="text-sm text-muted-foreground">{applicants} Applicants</p>
+            </div>
+            <div className="flex items-center gap-4">
+                 <Badge variant={status === 'active' ? 'default' : 'secondary'}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>
+                <Button variant="outline" size="sm">View Applicants</Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuItem>Edit Job</DropdownMenuItem>
+                        <DropdownMenuItem>Share Job</DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-500">Delete Job</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+        </CardContent>
+    </Card>
+)
 
 export default function OwnerDashboard() {
   const [activeTab, setActiveTab] = React.useState('jobs');
@@ -59,15 +91,33 @@ export default function OwnerDashboard() {
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
-                  <Briefcase className="h-12 w-12" />
-                  <p className="font-semibold">You haven't posted any jobs yet.</p>
-                  <p>Click the button to create a job listing and find the right candidates.</p>
-                   <Button>
-                        <PlusCircle className="w-4 h-4 mr-2" />
-                        Post Your First Job
-                    </Button>
-              </div>
+                <Tabs defaultValue="all">
+                    <TabsList>
+                        <TabsTrigger value="all">All Jobs</TabsTrigger>
+                        <TabsTrigger value="active">Active</TabsTrigger>
+                        <TabsTrigger value="expired">Expired</TabsTrigger>
+                        <TabsTrigger value="draft">Drafts</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="all" className="space-y-4 pt-4">
+                        <JobListItem title="Cashier for Retail Shop" location="Mumbai, Maharashtra" applicants={15} status="active" />
+                        <JobListItem title="Part-time Barista" location="Delhi, India" applicants={8} status="active" />
+                        <JobListItem title="Marketing Intern" location="Remote" applicants={32} status="expired" />
+                    </TabsContent>
+                     <TabsContent value="active" className="space-y-4 pt-4">
+                        <JobListItem title="Cashier for Retail Shop" location="Mumbai, Maharashtra" applicants={15} status="active" />
+                        <JobListItem title="Part-time Barista" location="Delhi, India" applicants={8} status="active" />
+                    </TabsContent>
+                    <TabsContent value="expired" className="space-y-4 pt-4">
+                        <JobListItem title="Marketing Intern" location="Remote" applicants={32} status="expired" />
+                    </TabsContent>
+                    <TabsContent value="draft" className="pt-4">
+                       <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
+                            <Briefcase className="h-12 w-12" />
+                            <p className="font-semibold">You have no draft jobs.</p>
+                            <p>Start creating a new job, and you can save it as a draft to finish later.</p>
+                        </div>
+                    </TabsContent>
+                </Tabs>
             </CardContent>
           </Card>
         );
@@ -77,7 +127,7 @@ export default function OwnerDashboard() {
             <CardHeader>
               <CardTitle>Manage Applicants</CardTitle>
               <CardDescription>
-                Review and manage applications for your job postings.
+                See who applied for your jobs and choose the best candidates.
               </CardDescription>
             </CardHeader>
             <CardContent>

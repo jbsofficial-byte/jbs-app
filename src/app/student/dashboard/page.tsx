@@ -21,7 +21,9 @@ import {
     Bookmark,
     Sparkles,
     MessageSquare,
-    Bell
+    Bell,
+    Heart,
+    MapPin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,6 +47,37 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import React from 'react';
+import { Badge } from '@/components/ui/badge';
+
+const JobCard = ({ title, company, location, salary, type }: { title: string, company: string, location: string, salary: string, type: string }) => (
+    <Card>
+        <CardHeader>
+            <div className="flex justify-between items-start">
+                <div>
+                    <CardTitle>{title}</CardTitle>
+                    <CardDescription>{company}</CardDescription>
+                </div>
+                <Button variant="ghost" size="icon">
+                    <Heart className="w-6 h-6" />
+                </Button>
+            </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <MapPin className="h-4 w-4" />
+                <span>{location}</span>
+            </div>
+             <div className="flex items-center gap-2">
+                <Badge variant="secondary">{salary}</Badge>
+                <Badge variant="secondary">{type}</Badge>
+            </div>
+            <div className="flex gap-2">
+                <Button className="w-full">Apply Now</Button>
+                <Button variant="outline" className="w-full">View Job</Button>
+            </div>
+        </CardContent>
+    </Card>
+)
 
 export default function StudentDashboard() {
   const [activeTab, setActiveTab] = React.useState('jobs');
@@ -53,41 +86,46 @@ export default function StudentDashboard() {
     switch (activeTab) {
       case 'jobs':
         return (
-          <Card>
-            <CardHeader>
-              <CardTitle>Find Your Next Job</CardTitle>
-              <CardDescription>
-                Browse and apply for jobs that match your skills. It's like a newspaper's job section, but on your phone.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Input placeholder="Search by keyword (e.g. 'Marketing')" className="md:col-span-1" />
-                <Select>
-                    <SelectTrigger><SelectValue placeholder="Filter by Salary" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="0-15k">₹0-15K</SelectItem>
-                        <SelectItem value="15k-20k">₹15K-20K</SelectItem>
-                        <SelectItem value="20k+">₹20K+</SelectItem>
-                    </SelectContent>
-                </Select>
-                 <Select>
-                    <SelectTrigger><SelectValue placeholder="Filter by Job Type" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="full-time">Full-time</SelectItem>
-                        <SelectItem value="part-time">Part-time</SelectItem>
-                        <SelectItem value="remote">Remote</SelectItem>
-                    </SelectContent>
-                </Select>
-                <Button><Search className="mr-2 h-4 w-4" />Find Jobs</Button>
-              </div>
-              <div className="p-8 text-center text-muted-foreground bg-muted rounded-lg flex flex-col items-center gap-4">
-                  <Briefcase className="h-12 w-12" />
-                  <p className="font-semibold">No job listings found yet.</p>
-                  <p className="max-w-md mx-auto">New opportunities are added daily by business owners. Check back soon or try adjusting your search filters!</p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                <CardTitle>Find Your Next Job</CardTitle>
+                <CardDescription>
+                    Like browsing job ads in a newspaper, but on your phone.
+                </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <Input placeholder="Search by keyword (e.g. 'Marketing')" className="md:col-span-2" />
+                    <Select>
+                        <SelectTrigger><SelectValue placeholder="Filter by Salary" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="0-15k">₹0-15K</SelectItem>
+                            <SelectItem value="15k-20k">₹15K-20K</SelectItem>
+                            <SelectItem value="20k+">₹20K+</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select>
+                        <SelectTrigger><SelectValue placeholder="Filter by Job Type" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="full-time">Full-time</SelectItem>
+                            <SelectItem value="part-time">Part-time</SelectItem>
+                            <SelectItem value="remote">Remote</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="flex gap-2">
+                    <Button><Search className="mr-2 h-4 w-4" />Find Jobs</Button>
+                    <Button variant="outline">Reset Filters</Button>
+                </div>
+                </CardContent>
+            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <JobCard title="Marketing Intern" company="Innovate Inc." location="Remote" salary="₹12,000/month" type="Part-time" />
+                <JobCard title="Sales Associate" company="Gadget Grove" location="Mumbai, IN" salary="₹18,000/month" type="Full-time" />
+                <JobCard title="Customer Support Rep" company="Tech Solutions" location="Delhi, IN" salary="₹20,000+/month" type="Full-time" />
+            </div>
+           </div>
         );
     case 'internships':
         return (
